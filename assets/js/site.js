@@ -78,3 +78,36 @@
       });
     });
   }
+
+  // Header: transparent over the dark hero on the homepage, solid once scrolled
+  var header = document.querySelector(".site-header");
+  if (header && document.body.classList.contains("home")) {
+    var onScroll = function(){
+      if (window.scrollY > 20) { header.classList.add("scrolled"); }
+      else { header.classList.remove("scrolled"); }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  // Global Reach region tabs (progressive enhancement: all panels are
+  // visible without JS; with JS only the selected region shows)
+  var panels = Array.prototype.slice.call(document.querySelectorAll(".region-panel"));
+  var regionBtns = Array.prototype.slice.call(document.querySelectorAll("[data-region]"));
+  if (panels.length && regionBtns.length) {
+    var showRegion = function(name){
+      panels.forEach(function(p){
+        p.hidden = (p.getAttribute("data-region") !== name);
+      });
+      regionBtns.forEach(function(b){
+        b.setAttribute("aria-pressed", b.getAttribute("data-region") === name ? "true" : "false");
+      });
+    };
+    regionBtns.forEach(function(b){
+      b.addEventListener("click", function(e){
+        e.preventDefault();
+        showRegion(b.getAttribute("data-region"));
+      });
+    });
+    showRegion("Europe");
+  }
