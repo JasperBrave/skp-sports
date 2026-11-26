@@ -1,0 +1,80 @@
+(function(){
+  "use strict";
+  var yearEl = document.getElementById("year");
+  if (yearEl) { yearEl.textContent = String(new Date().getFullYear()); }
+
+  var toggle = document.getElementById("nav-toggle");
+  var nav = document.getElementById("site-nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", function(){
+      var open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? "Close" : "Menu";
+    });
+    nav.addEventListener("click", function(e){
+      if (e.target && e.target.tagName === "A") {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.textContent = "Menu";
+      }
+    });
+  }
+
+  var form = document.getElementById("enquiry-form");
+  var statusEl = document.getElementById("form-status");
+  function buildMessage(){
+    var name = document.getElementById("f-name").value.trim();
+    var email = document.getElementById("f-email").value.trim();
+    var product = document.getElementById("f-product").value;
+    var qty = document.getElementById("f-qty").value.trim();
+    var msg = document.getElementById("f-msg").value.trim();
+    var lines = ["Hello SKP Sports, I'd like a quote."];
+    if (name) { lines.push("Name: " + name); }
+    if (email) { lines.push("Email: " + email); }
+    lines.push("Product: " + product);
+    if (qty) { lines.push("Quantity: " + qty); }
+    if (msg) { lines.push("Details: " + msg); }
+    return lines.join("\n");
+  }
+  function valid(){
+    var name = document.getElementById("f-name");
+    var email = document.getElementById("f-email");
+    if (!name.value.trim()) { statusEl.textContent = "Please add your name first."; name.focus(); return false; }
+    if (!email.value.trim() || email.value.indexOf("@") < 1) { statusEl.textContent = "Please add a valid email address."; email.focus(); return false; }
+    return true;
+  }
+  if (form) {
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      if (!valid()) { return; }
+      statusEl.textContent = "Opening WhatsApp with your enquiry ready to send…";
+      window.open("https://wa.me/923075316428?text=" + encodeURIComponent(buildMessage()), "_blank");
+    });
+    var emailBtn = document.getElementById("send-email");
+    if (emailBtn) {
+      emailBtn.addEventListener("click", function(){
+        if (!valid()) { return; }
+        statusEl.textContent = "Opening your email app with the enquiry ready to send…";
+        var subject = encodeURIComponent("Quote request from skpsports.net");
+        var body = encodeURIComponent(buildMessage());
+        window.location.href = "mailto:SkpSportss@gmail.com?subject=" + subject + "&body=" + body;
+      });
+    }
+  }
+})();
+
+  // Catalogue filter (progressive enhancement; all products visible without JS)
+  var filterBar = document.getElementById("catalog-filters");
+  if (filterBar) {
+    var cards = Array.prototype.slice.call(document.querySelectorAll("[data-category]"));
+    filterBar.addEventListener("click", function(e){
+      var btn = e.target && e.target.closest ? e.target.closest("[data-filter]") : null;
+      if (!btn) { return; }
+      var f = btn.getAttribute("data-filter");
+      var buttons = filterBar.querySelectorAll("[data-filter]");
+      buttons.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      cards.forEach(function(card){
+        card.style.display = (f === "all" || card.getAttribute("data-category") === f) ? "" : "none";
+      });
+    });
+  }
