@@ -92,20 +92,27 @@
 
   // Global Reach region tabs (progressive enhancement: all panels are
   // visible without JS; with JS only the selected region shows)
+  // Phase 1 D-29: tabs are real <button role="tab"> with aria-selected;
+  // map dots are buttons with aria-current. aria-pressed is NOT used here:
+  // the old code selected every [data-region] element — including the
+  // panels themselves — and set aria-pressed on them (axe critical).
   var panels = Array.prototype.slice.call(document.querySelectorAll(".region-panel"));
-  var regionBtns = Array.prototype.slice.call(document.querySelectorAll("[data-region]"));
-  if (panels.length && regionBtns.length) {
+  var regionTabs = Array.prototype.slice.call(document.querySelectorAll(".region-tab"));
+  var regionDots = Array.prototype.slice.call(document.querySelectorAll(".region-dot"));
+  if (panels.length && regionTabs.length) {
     var showRegion = function(name){
       panels.forEach(function(p){
         p.hidden = (p.getAttribute("data-region") !== name);
       });
-      regionBtns.forEach(function(b){
-        b.setAttribute("aria-pressed", b.getAttribute("data-region") === name ? "true" : "false");
+      regionTabs.forEach(function(b){
+        b.setAttribute("aria-selected", b.getAttribute("data-region") === name ? "true" : "false");
+      });
+      regionDots.forEach(function(b){
+        b.setAttribute("aria-current", b.getAttribute("data-region") === name ? "true" : "false");
       });
     };
-    regionBtns.forEach(function(b){
-      b.addEventListener("click", function(e){
-        e.preventDefault();
+    regionTabs.concat(regionDots).forEach(function(b){
+      b.addEventListener("click", function(){
         showRegion(b.getAttribute("data-region"));
       });
     });
